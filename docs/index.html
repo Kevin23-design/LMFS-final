@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LMFS · 限时多模态问答系统</title>
+  <meta name="description" content="基于 Qwen3.5-4B-Base 的八任务问答系统。了解共享模型、三个专项 LoRA 和限时问答策略，获取代码与模型权重。">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="home">
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="#home"><img src="mark.svg" width="29" height="29" alt="">LMFS</a>
+      <nav aria-label="项目导航">
+        <a href="#architecture">系统架构</a>
+        <a href="#tasks">题型策略</a>
+        <a href="#start">快速开始</a>
+      </nav>
+      <a class="repo" href="https://github.com/Kevin23-design/LMFS-final">GitHub ↗</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <p class="course">从零开始语言模型构建实践</p>
+        <h1>LMFS<span>限时多模态问答系统</span></h1>
+        <p class="intro">基于 <b>Qwen3.5-4B-Base</b>，用一个共享模型和三个专项 LoRA 处理八类题目。智能体按题型选择推理路径，在限时内完成抢答、复核与提交。</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/Kevin23-design/LMFS-final">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18"/></svg>查看源码
+          </a>
+          <a class="button" href="https://huggingface.co/zzy6278594732/LMFS-Qwen3.5-4B">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>模型权重
+          </a>
+        </div>
+      </div>
+      <img class="stack" src="stack.svg" alt="诗经、数学和图表三个 LoRA 共用同一个 4B 模型与推理服务" width="640" height="510">
+    </div>
+
+    <section id="architecture">
+      <h2><span>01</span>系统架构</h2>
+      <div class="features">
+        <article>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m2 9 14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>
+          <h3>九路 LoRA 融合</h3>
+          <p>在同一基座上微调九个分支，逐层加权合并它们的增量，得到共享模型。</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v8M6 23v-6h20v6m-10-6v6"/><rect x="12" y="2" width="8" height="7" rx="1"/><rect x="2" y="23" width="8" height="7" rx="1"/><rect x="12" y="23" width="8" height="7" rx="1"/><rect x="22" y="23" width="8" height="7" rx="1"/></svg>
+          <h3>按请求切换适配器</h3>
+          <p>诗经、数学和图表适配器常驻同一 vLLM 服务。每个请求单独路由，切换题型无需重载模型。</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="12"/><path d="M12 2h8m-4 0v4m9 3 3-3M16 11v7l5 3"/></svg>
+          <h3>限时决策与复核</h3>
+          <p>智能体预读题面，先准备可提交的答案，再按剩余时间决定是否复核。提交前检查回合状态，避免迟到的结果干扰下一轮。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="tasks">
+      <h2><span>02</span>题型策略</h2>
+      <div class="task-grid">
+        <div class="choices" role="group" aria-label="选择题型查看示例">
+          <button aria-pressed="true">诗经填空</button>
+          <button aria-pressed="false">数学推理</button>
+          <button aria-pressed="false">交互猜物</button>
+          <button aria-pressed="false">看图猜成语</button>
+          <button aria-pressed="false">网格变换</button>
+          <button aria-pressed="false">代码生成</button>
+          <button aria-pressed="false">角色识别</button>
+          <button aria-pressed="false">脑筋急转弯</button>
+        </div>
+        <article class="example" aria-live="polite" aria-atomic="true">
+          <div>静态示例 <span id="route"></span></div>
+          <h3 id="question"></h3>
+          <p id="strategy"></p>
+        </article>
+      </div>
+      <p class="note">每局共用两次求助机会，仅用于成语和数学题。提示对双方可见，智能体会考虑对手利用提示作答的机会。</p>
+    </section>
+
+    <section id="start">
+      <h2><span>03</span>快速开始</h2>
+      <p>在项目根目录下载共享模型和三个适配器（约 9.4 GiB），无需登录 Hugging Face。四项校验均显示 OK 后即可部署。</p>
+      <div class="terminal">
+        <button id="copy" aria-live="polite">复制命令</button>
+        <pre><code>python -m pip install huggingface_hub
+export MODEL_DIR="$PWD/models/team"
+hf download zzy6278594732/LMFS-Qwen3.5-4B --local-dir "$MODEL_DIR"
+python scripts/verify_model.py "$MODEL_DIR"</code></pre>
+      </div>
+      <div class="links">
+        <a href="https://github.com/Kevin23-design/LMFS-final#运行模型与客户端">部署说明 ↗</a>
+        <a href="https://github.com/Kevin23-design/LMFS-final/blob/main/pipeline/README.md">数据与训练 ↗</a>
+        <a href="https://huggingface.co/zzy6278594732/LMFS-Qwen3.5-4B/tree/main">模型文件 ↗</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>LMFS · 从零开始语言模型构建实践</span><a href="#home">回到顶部 ↑</a></footer>
+</body>
+</html>

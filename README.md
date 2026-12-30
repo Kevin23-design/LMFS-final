@@ -1,6 +1,6 @@
 # LMFS · 限时多模态问答
 
-[Hugging Face 模型](https://huggingface.co/zzy6278594732/LMFS-Qwen3.5-4B) · [下载与校验](#下载与校验)
+[项目主页](https://kevin23-design.github.io/LMFS-final/) · [Hugging Face 模型](https://huggingface.co/zzy6278594732/LMFS-Qwen3.5-4B) · [下载与校验](#下载与校验)
 
 基于 **Qwen3.5-4B-Base** 的八任务问答系统。九份 LoRA 融合为共享模型，三个适配器常驻同一 vLLM 服务。智能体按题型选择模型，在每个请求内独立绑定适配器。
 

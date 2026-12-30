@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 510" fill="none">
+  <defs>
+    <pattern id="grid" width="64" height="34" patternUnits="userSpaceOnUse">
+      <path d="M0 0 64 34M64 0 0 34" stroke="#9aaed5" stroke-width=".7"/>
+    </pattern>
+    <radialGradient id="fade"><stop offset=".48" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="edge"><ellipse cx="320" cy="263" rx="320" ry="255" fill="url(#fade)"/></mask>
+    <linearGradient id="base" x2=".7" y2="1">
+      <stop stop-color="#bdceff"/><stop offset=".7" stop-color="#f3f6ff"/><stop offset="1" stop-color="#c2d0fd"/>
+    </linearGradient>
+    <linearGradient id="side">
+      <stop stop-color="#dbe4ff"/><stop offset=".49" stop-color="#a4baff"/><stop offset=".51" stop-color="#5a7ee9"/><stop offset="1" stop-color="#a4bcff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1=".15" y1="0" x2=".7" y2="1">
+      <stop stop-color="#7399ff"/><stop offset=".5" stop-color="#315bff"/><stop offset="1" stop-color="#1234e9"/>
+    </linearGradient>
+    <linearGradient id="depth">
+      <stop stop-color="#3f65fa"/><stop offset=".49" stop-color="#173ce6"/><stop offset=".51" stop-color="#08239f"/><stop offset="1" stop-color="#294fef"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".25" y2="1">
+      <stop stop-color="white"/><stop offset=".55" stop-color="#f1f7ff"/><stop offset="1" stop-color="#d4e0ff"/>
+    </linearGradient>
+    <filter id="blur" x="-50%" y="-70%" width="200%" height="240%"><feGaussianBlur stdDeviation="14"/></filter>
+    <path id="plate" d="M-211-6-12-112Q0-118 12-112L211-6Q222 0 211 6L12 112Q0 118-12 112L-211 6Q-222 0-211-6Z"/>
+    <path id="wall" d="M-216.5 0V19Q-216.5 22-211 25L-12 131Q0 137 12 131L211 25Q216.5 22 216.5 19V0Z"/>
+    <path id="seam" d="M-216.5 0Q-216.5 3-211 6L-12 112Q0 118 12 112L211 6Q216.5 3 216.5 0"/>
+    <g id="pinrow" stroke="#dde7ff" stroke-width="2">
+      <path d="M0 0v9m7-5.3v9m7-5.3v9m7-5.3v9m7-5.3v9m7-5.3v9m7-5.3v9m7-5.3v9m7-5.3v9"/>
+    </g>
+    <g id="cap" stroke="#5376ee" stroke-width="1.2">
+      <path d="M-76 0v14q0 2 3 3L-4 53q4 2 8 0l69-36q3-1 3-3V0Z" fill="url(#side)"/>
+      <g transform="scale(.35)">
+        <use href="#plate" fill="url(#glass)" stroke-width="3"/>
+        <use href="#plate" transform="scale(.92)" stroke="white" stroke-width="4"/>
+      </g>
+    </g>
+    <g id="wires" stroke="#426afa" stroke-width="1.4">
+      <path d="M-194 48l-66 35v23l-30 16m121-62-66 35v35m88-58-42 22v31l-53 28m113-71-42 22v47l-31 16"/>
+      <g fill="#426afa"><circle cx="-290" cy="122" r="3"/><circle cx="-235" cy="130" r="3"/><circle cx="-242" cy="153" r="3"/><circle cx="-202" cy="167" r="3"/></g>
+    </g>
+    <g id="signal" stroke="#3860fd">
+      <path d="M0 0V-90" stroke-dasharray="4 4" stroke-width="1.4"/>
+      <circle r="5" fill="white"/><circle r="2" fill="#3860fd"/>
+    </g>
+  </defs>
+
+  <path fill="url(#grid)" mask="url(#edge)" opacity=".55" d="M0 0H640V510H0z"/>
+  <g transform="translate(320 230)">
+    <use href="#wires"/><use href="#wires" transform="scale(-1 1)"/>
+    <use href="#wires" transform="translate(0 24) scale(1 -1)" opacity=".65"/>
+    <use href="#wires" transform="translate(0 24) scale(-1 -1)" opacity=".65"/>
+  </g>
+  <!-- Serving layer -->
+  <g transform="translate(320 332)">
+    <use href="#plate" y="28" fill="#1b43bc" filter="url(#blur)" opacity=".32"/>
+    <use href="#wall" fill="url(#side)" stroke="#4a6fd9"/>
+    <use href="#seam" y="12" stroke="#f6faff"/>
+    <use href="#plate" fill="url(#base)" stroke="#5276eb"/>
+    <use href="#plate" fill="url(#grid)" opacity=".72"/>
+    <use href="#plate" transform="scale(.94)" stroke="#fff" stroke-width="2"/>
+    <use href="#plate" transform="scale(.83)" stroke="#6686f5"/>
+    <use href="#plate" transform="translate(0 -14) scale(.84)" fill="#1132c6" filter="url(#blur)" opacity=".52"/>
+    <use href="#signal" x="-155" y="14"/><use href="#signal" x="155" y="14"/>
+    <use href="#signal" x="-100" y="46"/><use href="#signal" x="100" y="46"/>
+    <use href="#signal" y="95"/>
+  </g>
+  <!-- Shared model -->
+  <g transform="translate(320 253)">
+    <use href="#wall" fill="url(#depth)" stroke="#1734b9"/>
+    <use href="#pinrow" x="-180" y="28"/><use href="#pinrow" x="-92" y="75"/>
+    <use href="#pinrow" transform="translate(180 28) scale(-1 1)"/>
+    <use href="#pinrow" transform="translate(92 75) scale(-1 1)"/>
+    <use href="#plate" fill="url(#blue)" stroke="#2148ed"/>
+    <use href="#plate" fill="url(#grid)" opacity=".32"/>
+    <use href="#plate" transform="scale(.94)" stroke="#8eaaff"/>
+    <use href="#plate" transform="scale(.88)" stroke="#d8e5ff" stroke-dasharray="2 5"/>
+    <g transform="matrix(.94 .5 -.94 .5 0 11)" fill="white">
+      <path fill-rule="evenodd" d="M-54 18V6l24-36h18V5h7v13h-7v11h-15V18zm14-13h13v-20zM3-30h26q21 0 21 15 0 10-9 13Q53 1 53 12q0 17-23 17H3zm16 12v11h9q7 0 7-6t-8-5zm0 22v13h10q8 0 8-6.5T28 4z"/>
+    </g>
+    <g fill="#dbebff">
+      <circle cx="-170" r="3"/><circle cx="170" r="3"/><circle cy="90" r="3"/>
+    </g>
+    <use href="#signal" x="-84" y="22"/><use href="#signal" x="84" y="22"/>
+    <use href="#signal" x="-156" y="-17"/><use href="#signal" x="156" y="-17"/>
+    <use href="#signal" y="-51"/>
+  </g>
+  <!-- Three resident adapters -->
+  <g transform="translate(320 91)">
+    <use href="#cap"/>
+    <path transform="matrix(1 .53 -1 .53 0 0)" d="M17-17v-5h-34L1 0l-18 22h34v-6" stroke="#2049f6" stroke-linejoin="round" stroke-width="6"/>
+  </g>
+  <g transform="translate(200 155)">
+    <use href="#cap"/>
+    <g transform="matrix(1 .53 -1 .53 0 0)" stroke="#2049f6" stroke-width="4" stroke-linejoin="round">
+      <path d="M0 20q-10-7-24-3v-35q14-4 24 3 10-7 24-3v35q-14-4-24 3v-35"/>
+      <path d="M-18-9q6-1 12 2m-12 7q6-1 12 2M18-9Q12-10 6-7M18 0Q12-1 6 2" stroke-width="2.5"/>
+    </g>
+  </g>
+  <g transform="translate(440 155)">
+    <use href="#cap"/>
+    <path transform="matrix(1 .53 -1 .53 0 0)" d="M-17 20V5M0 20v-29m17 29v-42" stroke="#2049f6" stroke-width="10"/>
+  </g>
+</svg>
