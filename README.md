@@ -1,5 +1,7 @@
 # LMFS · 限时多模态问答
 
+[Hugging Face 模型](https://huggingface.co/zzy6278594732/LMFS-Qwen3.5-4B) · [下载与校验](#下载与校验)
+
 基于 **Qwen3.5-4B-Base** 的八任务问答系统。九份 LoRA 融合为共享模型，三个适配器常驻同一 vLLM 服务。智能体按题型选择模型，在每个请求内独立绑定适配器。
 
 ~~~mermaid
@@ -21,17 +23,22 @@ flowchart TD
 - [求助](agent/hints.py)每局最多两次，只用于成语和数学。首答时考虑对手能否继承提示。
 - [猜物](agent/questions.py)用正反线索筛选候选、合并重复问题，并根据证据决定继续提问或猜名。
 
-## 使用已训练模型
+## 下载与校验
 
-需要 Linux、单张支持 BF16 的 NVIDIA GPU 和 Python 3.12。模型由 Hugging Face 私有仓库分发。用已获授权的账号登录，将仓库标识赋给 HF_MODEL_ID。权重和配置约 9.4 GiB。
+[模型文件](https://huggingface.co/zzy6278594732/LMFS-Qwen3.5-4B/tree/main)已公开，无需登录。在项目根目录执行以下命令，将 BF16 共享模型、诗经、数学和图表三个 LoRA 及配套配置下载到 `models/team`（约 9.4 GiB）。
 
 ~~~bash
 python -m pip install huggingface_hub
-hf auth login
 export MODEL_DIR="$PWD/models/team"
-hf download "$HF_MODEL_ID" --local-dir "$MODEL_DIR"
+hf download zzy6278594732/LMFS-Qwen3.5-4B --local-dir "$MODEL_DIR"
 python scripts/verify_model.py "$MODEL_DIR"
 ~~~
+
+四个权重文件均显示 `OK` 即通过校验。三个 LoRA 均基于仓库中的共享模型，无需另行下载 Qwen 基座。
+
+## 运行模型与客户端
+
+推理环境需要 Linux、单张支持 BF16 的 NVIDIA GPU 和 Python 3.12。
 
 在两个独立环境运行。通过环境变量给两个进程提供相同的 VLLM_API_KEY，服务只监听本机。选定可用的 CUDA_VISIBLE_DEVICES，在客户端设置 VLLM_BASE_URL（本机服务的 /v1/ 路径）、JUDGE_IP 和 JUDGE_PORT。
 
