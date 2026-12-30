@@ -1,0 +1,11 @@
+{
+  "mixed_c": 0.26,
+  "mixed_d": 0.26,
+  "logic": 0.22,
+  "code": 0.28,
+  "vision": 0.41,
+  "poem_full": 0.72,
+  "riddle": 0.22,
+  "object": 0.22,
+  "cast": 0.45
+}

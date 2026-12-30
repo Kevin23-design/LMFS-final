@@ -1,0 +1,9 @@
+-r ../requirements.txt
+torch==2.16.0
+torchvision==0.29.2
+transformers==5.27.1
+peft==0.22.0
+accelerate==1.16.0
+safetensors==0.8.0
+pyarrow
+rapidfuzz

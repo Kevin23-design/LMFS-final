@@ -1,0 +1,18 @@
+{
+  "data": "data/lmfs-v3",
+  "seed": 1225,
+  "lora_rank": 16,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "epochs": 1,
+  "accumulation": 8,
+  "learning_rate": 0.0001,
+  "warmup_ratio": 0.05,
+  "samples_per_epoch": 4096,
+  "eval_per_kind": 8,
+  "save_every": 64,
+  "weights": {
+    "arc": 10, "picture": 10, "poem": 10, "riddle": 10,
+    "math": 10, "code": 15, "cast": 15, "object": 25
+  }
+}
