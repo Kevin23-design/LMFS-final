@@ -14,7 +14,7 @@
     <div class="wrap bar">
       <a class="brand" href="#home"><img src="mark.svg" width="29" height="29" alt="">LMFS</a>
       <nav aria-label="项目导航">
-        <a href="#architecture">系统架构</a>
+        <a href="#architecture">模型架构</a>
         <a href="#tasks">题型策略</a>
         <a href="#start">快速开始</a>
       </nav>
@@ -40,24 +40,86 @@
     </div>
 
     <section id="architecture">
-      <h2><span>01</span>系统架构</h2>
-      <div class="features">
-        <article>
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m2 9 14-7 14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>
-          <h3>九路 LoRA 融合</h3>
-          <p>在同一基座上微调九个分支，逐层加权合并它们的增量，得到共享模型。</p>
-        </article>
-        <article>
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v8M6 23v-6h20v6m-10-6v6"/><rect x="12" y="2" width="8" height="7" rx="1"/><rect x="2" y="23" width="8" height="7" rx="1"/><rect x="12" y="23" width="8" height="7" rx="1"/><rect x="22" y="23" width="8" height="7" rx="1"/></svg>
-          <h3>按请求切换适配器</h3>
-          <p>诗经、数学和图表适配器常驻同一 vLLM 服务。每个请求单独路由，切换题型无需重载模型。</p>
-        </article>
-        <article>
-          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="18" r="12"/><path d="M12 2h8m-4 0v4m9 3 3-3M16 11v7l5 3"/></svg>
-          <h3>限时决策与复核</h3>
-          <p>智能体预读题面，先准备可提交的答案，再按剩余时间决定是否复核。提交前检查回合状态，避免迟到的结果干扰下一轮。</p>
-        </article>
+      <div class="arch-heading">
+        <h2><span>01</span>模型架构</h2>
+        <div class="views" role="group" aria-label="架构图视图">
+          <button aria-pressed="true" aria-controls="inference">在线推理</button>
+          <button aria-pressed="false" aria-controls="training">训练与融合</button>
+        </div>
       </div>
+
+      <figure class="diagram" id="inference" aria-label="多模态输入与推理路径">
+        <div class="canvas">
+          <div class="pair inputs">
+            <div class="node">
+              <svg viewBox="0 0 40 40" aria-hidden="true" fill="currentColor">
+                <path d="M2 2h10v10H2zm13 0h10v10H15zM2 15h10v10H2zm26 0h10v10H28zM15 28h10v10H15z" opacity=".25"/>
+                <path d="M28 2h10v10H28zM15 15h10v10H15zM2 28h10v10H2zm26 0h10v10H28z"/>
+              </svg>
+              <div><strong>视觉编码器</strong><small>24 层 · 16×16 图块<span class="split"> · </span>2×2 空间合并</small></div>
+            </div>
+            <div class="node">
+              <svg viewBox="0 0 40 40" aria-hidden="true" stroke="currentColor" stroke-width="4">
+                <path d="M2 6h24m4 0h8M2 16h10m4 0h22M2 26h22m4 0h10M2 36h14"/>
+                <path d="M20 36h12" opacity=".3"/>
+              </svg>
+              <div><strong>文本 · 词元嵌入</strong><small>题面与指令<span class="split"> · </span>本轮公开反馈</small></div>
+            </div>
+          </div>
+          <div class="join" aria-hidden="true"></div>
+          <div class="backbone">
+            <div><strong>Qwen3.5-4B 共享主干</strong><small>32 层 · 隐藏维度 2,560 · BF16</small></div>
+            <div class="layers" aria-label="每组三层线性注意力和一层全注意力，共八组">
+              <span>线性<span>注意力</span></span><span>线性<span>注意力</span></span><span>线性<span>注意力</span></span><span>全<span>注意力</span></span><b>× 8</b>
+            </div>
+          </div>
+          <div class="paths" role="group" aria-label="选择推理路径，再次点击恢复总览">
+            <button aria-pressed="false" data-path="shared">
+              <strong>共享权重</strong><small>六类通用题 · 直接推理</small>
+            </button>
+            <button aria-pressed="false" data-path="poem">
+              <strong>诗经 LoRA</strong><small>秩 64 · 遮挡复原</small>
+            </button>
+            <button aria-pressed="false" data-path="math">
+              <strong>数学 LoRA</strong><small>秩 64 · 数学主答</small>
+            </button>
+            <button aria-pressed="false" data-path="chart">
+              <strong>图表 LoRA</strong><small>秩 16 · 条件并行复核</small>
+            </button>
+          </div>
+          <div class="output">候选校验 <i>→</i> 时限与回合检查 <i>→</i> 提交动作</div>
+        </div>
+        <figcaption>
+          <b>推理路径</b>
+          <p aria-live="polite" id="path-info">点击任一分支查看路由。智能体在请求发出前选择共享权重或一个适配器，三个 LoRA 常驻同一 vLLM 服务。</p>
+        </figcaption>
+      </figure>
+
+      <figure class="diagram" id="training" aria-label="从同一基座训练共享模型与三个适配器" hidden>
+        <div class="canvas">
+          <div class="backbone base">
+            <strong>Qwen3.5-4B-Base</strong>
+            <small>冻结基座 · 仅训练语言侧 176 个投影的低秩增量</small>
+          </div>
+          <div class="join fork" aria-hidden="true"></div>
+          <div class="pair">
+            <div class="node"><strong>九个训练分支</strong><small>逐层加权求和，得到共享增量</small></div>
+            <div class="node"><strong>诗经、数学独立微调</strong><small>分别得到两个专项增量</small></div>
+          </div>
+          <div class="pair stage">
+            <div class="node shared"><strong>共享模型 · BF16</strong><small>基座权重 ＋ 共享增量</small></div>
+            <div class="node"><strong>专项差分</strong><small>专项增量 − 共享增量</small></div>
+          </div>
+          <div class="pair stage">
+            <div class="node result"><strong>图表 LoRA · 秩 16</strong><small>冻结共享模型，训练图表转算式</small></div>
+            <div class="node result"><strong>诗经、数学 LoRA · 各秩 64</strong><small>分别用 QR 和 SVD 压缩差分</small></div>
+          </div>
+        </div>
+        <figcaption>
+          <b>差分适配</b>
+          <p>诗经和数学从原始基座独立训练。将专项增量减去共享增量，再压缩保存。推理时将差分叠加到共享模型上，近似还原专项权重。</p>
+        </figcaption>
+      </figure>
     </section>
 
     <section id="tasks">
